@@ -290,15 +290,16 @@ export function TimeGrid({
                   : [{ start, length }];
                 return visible.map(block => {
                   const { booking, proposal, color, googleEvent } = item;
+                  const inset = googleEvent ? 10 : 2;
                   const style = {
                     top: block.start * rowHeight + 1, height: block.length * rowHeight - 2,
-                    width: `calc(${100 / day.laneCount}% - 4px)`,
-                    left: `calc(${lane * 100 / day.laneCount}% + 2px)`,
+                    width: `calc(${100 / day.laneCount}% - ${inset * 2}px)`,
+                    left: `calc(${lane * 100 / day.laneCount}% + ${inset}px)`,
                     borderColor: color, backgroundColor: color ? color + '42' : undefined,
                   };
                   const classes = 'absolute flex justify-center gap-1 overflow-hidden rounded-md border px-1 py-1 text-center text-[11px] font-semibold ' +
                     (booking || item.confirmed ? 'border-emerald-800 bg-emerald-800 text-white'
-                      : googleEvent ? 'border-indigo-200 bg-indigo-100/85 text-indigo-900' : 'text-zinc-900');
+                      : googleEvent ? 'border-indigo-300/90 bg-indigo-100/65 text-indigo-950 backdrop-blur-[1px]' : 'text-zinc-900');
                   const content = <>
                     <span className="pointer-events-none truncate">{item.label}</span>
                     {booking?.googleEventId && <CalendarCheck size={12} className="pointer-events-none mt-0.5 shrink-0" aria-label="Mit Google Kalender synchronisiert" />}

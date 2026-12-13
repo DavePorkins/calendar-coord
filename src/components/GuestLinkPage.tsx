@@ -31,7 +31,7 @@ function GitHubLink() {
     href={githubRepoUrl} target="_blank" rel="noopener noreferrer">Open Source auf GitHub ↗</a>;
 }
 
-function GuestFooter() {
+function GuestFooter({ mode }: { mode?: ShareLinkDoc['mode'] }) {
   const infoDialog = useRef<HTMLDialogElement>(null);
 
   return <footer className="border-t border-zinc-200 pt-3 text-xs text-zinc-600">
@@ -47,8 +47,10 @@ function GuestFooter() {
       <h2 id="guest-info-title" className="mb-3 text-lg font-semibold text-zinc-900">Datenschutz &amp; Info</h2>
       <div className="space-y-2">
         <p><strong>Kein Konto &amp; keine E-Mail nötig.</strong> Verwende einfach deinen Vornamen oder ein Pseudonym.</p>
-        <p><strong>Datensparsam.</strong> Für deinen Vorschlag speichern wir den gewählten Namen, deine Farbe, deine optionale Notiz und die ausgewählten Zeitfenster. Keine E-Mail, keine Telefonnummer, kein Tracking.</p>
-        <p><strong>Privatsphäre.</strong> Bei 1:1-Links sieht der Gastgeber deine Vorschläge. Andere Gäste sehen sie in ihrer Ansicht nicht. Fremde Termine erscheinen anonym als nicht verfügbar.</p>
+        <p><strong>Datensparsam.</strong> Für deinen Vorschlag speichern wir nur den gewählten Namen, deine Farbe, deine optionale Notiz und die ausgewählten Zeitfenster.</p>
+        <p><strong>Privatsphäre.</strong> {mode === 'shared_group'
+          ? 'Bei diesem Gruppenlink sind dein Name, deine Notiz und deine markierten Zeiten für alle sichtbar, die diesen Link öffnen.'
+          : 'Bei diesem 1:1-Link sind deine Vorschläge nur für den Gastgeber sichtbar – andere Gäste sehen sie nicht.'}</p>
         <p><strong>Open Source &amp; selbst hostbar.</strong> Der Quellcode ist offen einsehbar. Du kannst Calendar-Coord im Firebase Spark-Plan kostenlos selbst hosten. {githubRepoUrl && <GitHubLink />}</p>
       </div>
       <form method="dialog" className="mt-4 flex justify-end">
@@ -161,7 +163,7 @@ export function GuestLinkPage({ linkId }: { linkId: string }) {
           <GuestGrid link={link} bookedSlots={bookedSlots} participants={[]} />
         </> : <GuestBoard key={link.id} link={link} bookedSlots={bookedSlots} busyReady={Boolean(busyData?.slots)} />}
       </>}
-    <GuestFooter />
+    <GuestFooter mode={link?.mode} />
   </main>;
 }
 
