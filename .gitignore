@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+.firebase/
+.firebaserc
+firestore.rules
+*-debug.log
+wg-casting-lessingstr-45-13-12-2026-18-03-11/

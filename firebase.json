@@ -1,0 +1,18 @@
+{
+  "hosting": [
+    {
+      "site": "calendar-coord",
+      "public": "dist",
+      "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    },
+    {
+      "site": "calender-coord-2026",
+      "public": "dist",
+      "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

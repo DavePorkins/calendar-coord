@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+html {
+  color-scheme: light;
+  background: #fafafa;
+  color: #18181b;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #71717a transparent;
+}
+
+@utility scroll-contained {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
