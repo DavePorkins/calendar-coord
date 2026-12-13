@@ -81,10 +81,10 @@ export function googleEventCoversSlot(
 
 export function TimeGrid({
   dates, dayStartTime, dayEndTime, mode, availabilitySlots, bookedSlots, bookings, googleEvents,
-  participants, proposalOverlays, activeParticipantId, activeBrush, timezone, guestConfirmedBookings,
+  participants, proposalOverlays, activeParticipantId, activeBrush, timezone, stickyTopOffset = 0, guestConfirmedBookings,
   bookingMode, onClickEmptySlotForBooking, onCommitHostBatch, onPaintHostSlot, onPaintGuestSlot,
   onToggleGuestSlot, onClickBooking, onClickGoogleEvent, onClickProposalOverlay, onRequireParticipant,
-}: TimeGridProps & { timezone?: string }) {
+}: TimeGridProps & { timezone?: string; stickyTopOffset?: number }) {
   const guest = mode === 'guest_1to1' || mode === 'guest_shared';
   const master = mode === 'master';
   const directBooking = master && bookingMode;
@@ -221,7 +221,7 @@ export function TimeGrid({
   return (
     <div className="isolate min-w-0 rounded-2xl border border-zinc-200 bg-white [--day-width:88px] sm:[--day-width:96px]">
       {/* Keep the header outside the horizontal scroller so it sticks to the page. */}
-      <div className="sticky top-0 z-30 overflow-hidden rounded-t-2xl" ref={header}>
+      <div className="sticky z-30 overflow-hidden rounded-t-2xl" style={{ top: stickyTopOffset }} ref={header}>
         <div className="grid bg-zinc-50" style={gridStyle}>
           <div className="sticky left-0 z-10 border-r border-b border-zinc-200 bg-zinc-50 px-2 py-3 text-xs font-semibold text-zinc-600">Uhrzeit</div>
           {columns.map(day => (
@@ -290,17 +290,28 @@ export function TimeGrid({
                   : [{ start, length }];
                 return visible.map(block => {
                   const { booking, proposal, color, googleEvent } = item;
-                  const inset = googleEvent ? 10 : 2;
-                  const style = {
-                    top: block.start * rowHeight + 1, height: block.length * rowHeight - 2,
-                    width: `calc(${100 / day.laneCount}% - ${inset * 2}px)`,
-                    left: `calc(${lane * 100 / day.laneCount}% + ${inset}px)`,
-                    borderColor: color, backgroundColor: color ? color + '42' : undefined,
-                  };
-                  const classes = 'absolute flex justify-center gap-1 overflow-hidden rounded-md border px-1 py-1 text-center text-[11px] font-semibold ' +
-                    (booking || item.confirmed ? 'border-emerald-800 bg-emerald-800 text-white'
-                      : googleEvent ? 'border-indigo-300/90 bg-indigo-100/65 text-indigo-950 backdrop-blur-[1px]' : 'text-zinc-900');
-                  const content = <>
+                  const style = googleEvent
+                    ? {
+                      top: block.start * rowHeight + 1,
+                      height: block.length * rowHeight - 2,
+                      width: `calc(${70 / day.laneCount}% - 3px)`,
+                      left: `calc(${lane * 100 / day.laneCount}% + 2px)`,
+                    }
+                    : {
+                      top: block.start * rowHeight + 1,
+                      height: block.length * rowHeight - 2,
+                      width: `calc(${100 / day.laneCount}% - 4px)`,
+                      left: `calc(${lane * 100 / day.laneCount}% + 2px)`,
+                      borderColor: color,
+                      backgroundColor: color ? color + '42' : undefined,
+                    };
+                  const classes = googleEvent
+                    ? 'absolute flex items-start justify-start overflow-hidden rounded-md border border-indigo-300/90 bg-indigo-100/75 px-1 py-0.5 text-left text-[10px] leading-[1.15] font-semibold text-indigo-950 backdrop-blur-[1px]'
+                    : 'absolute flex justify-center gap-1 overflow-hidden rounded-md border px-1 py-1 text-center text-[11px] font-semibold ' +
+                      (booking || item.confirmed ? 'border-emerald-800 bg-emerald-800 text-white' : 'text-zinc-900');
+                  const content = googleEvent ? (
+                    <span className="pointer-events-none whitespace-normal break-words">{item.label}</span>
+                  ) : <>
                     <span className="pointer-events-none truncate">{item.label}</span>
                     {booking?.googleEventId && <CalendarCheck size={12} className="pointer-events-none mt-0.5 shrink-0" aria-label="Mit Google Kalender synchronisiert" />}
                   </>;

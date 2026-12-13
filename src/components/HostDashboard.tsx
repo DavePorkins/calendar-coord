@@ -213,6 +213,7 @@ export function HostDashboard({ profile, onSignOut }: HostDashboardProps) {
   const [token, setToken] = useState('');
   const [showGoogle, setShowGoogle] = useState(false);
   const [selectedGoogleEvent, setSelectedGoogleEvent] = useState<GoogleCalendarEvent | null>(null);
+  const [revealedCodes, setRevealedCodes] = useState<Record<string, string | null>>({});
   const googleEventDialog = useRef<HTMLDialogElement>(null);
   const [calendarResult, setCalendarResult] = useState<{ key: string; events: GoogleCalendarEvent[] }>();
   const [calendarError, setCalendarError] = useState('');
@@ -572,7 +573,21 @@ export function HostDashboard({ profile, onSignOut }: HostDashboardProps) {
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="font-semibold">{link.title}</h3>
         <span className={badge}>{modeLabel(link.mode)}</span>
-        {link.passwordHash && <span className={badge}>Passwortgeschützt</span>}
+        {link.passwordHash && (
+          link.id in revealedCodes ? (
+            <button type="button" onClick={() => setRevealedCodes(prev => { const next = { ...prev }; delete next[link.id]; return next; })}
+              className="rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-medium text-zinc-800 hover:bg-zinc-300" title="Klicken zum Ausblenden">
+              {revealedCodes[link.id] ? `Code: ${revealedCodes[link.id]}` : 'Passwortgeschützt'}
+            </button>
+          ) : (
+            <button type="button" onClick={() => void run(async () => {
+              const code = await getLinkSecretPassword(profile.uid, link.id);
+              setRevealedCodes(prev => ({ ...prev, [link.id]: code }));
+            })} className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 underline decoration-dotted underline-offset-2 hover:bg-zinc-200">
+              Code anzeigen
+            </button>
+          )
+        )}
         {newCount > 0 && <span className={unreadBadge}>{newCount} Neu</span>}
       </div>
       <p className="text-sm text-zinc-600">{formatGermanDay(link.startDate)} – {formatGermanDay(link.endDate)} · {link.dayStartTime}–{link.dayEndTime} Uhr · {group.length} {group.length === 1 ? 'Antwort' : 'Antworten'}</p>
@@ -676,31 +691,7 @@ export function HostDashboard({ profile, onSignOut }: HostDashboardProps) {
                   onClick={() => setCalendarOptions(value => !value)}>
                   Optionen {token && <span className="size-1.5 rounded-full bg-emerald-500" role="img" aria-label="Google Kalender verbunden" />}
                 </button>
-                {token && <button type="button" aria-pressed={showGoogle} onClick={() => setShowGoogle(value => !value)}
-                  className={calendarAction + ' rounded-full border ' + (showGoogle
-                    ? 'border-indigo-300 bg-indigo-100 text-indigo-900 hover:bg-indigo-200'
-                    : 'border-zinc-200 hover:bg-zinc-50')}>
-                  Google-Termine
-                </button>}
               </div>
-            </div>
-            <div className="flex items-center gap-1">
-              <div role="group" aria-label="Kalenderwerkzeuge" className="flex min-w-0 items-center gap-1 overflow-x-auto py-0.5">
-                {brushes.map(item => (
-                  <button type="button" key={item.state} aria-pressed={!bookingMode && brush === item.state} onClick={() => { setBrush(item.state); setBookingMode(false); }}
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-200 px-2 py-1 text-xs font-medium ${!bookingMode && brush === item.state ? 'bg-zinc-100 ring-1 ring-zinc-700 ring-inset' : 'hover:bg-zinc-50'}`}>
-                    <span className={`size-2 rounded-full ${item.color}`} />{item.label}
-                  </button>
-                ))}
-                <button type="button" className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border border-zinc-200 px-2 py-1 text-xs font-medium ${bookingMode ? 'bg-emerald-700 text-white' : 'hover:bg-zinc-50'}`}
-                  aria-pressed={bookingMode} onClick={() => setBookingMode(value => !value)}><Plus size={12} aria-hidden="true" /> Termin</button>
-              </div>
-              <span role="status" className="grid w-6 shrink-0 place-items-center">
-                {availability.failed.length ? <AlertCircle size={15} className="text-rose-700" aria-hidden="true" />
-                  : availability.saving ? <LoaderCircle size={15} className="animate-spin text-zinc-600" aria-hidden="true" />
-                    : <Check size={15} className="text-emerald-700" aria-hidden="true" />}
-                <span className="sr-only">{availability.failed.length ? 'Speicherfehler' : availability.saving ? 'Speichert …' : 'Gespeichert'}</span>
-              </span>
             </div>
             {proposalLinks.length > 0 && <div className="flex items-center gap-1.5 overflow-x-auto py-0.5" role="group" aria-label="Vorschläge einblenden">
               <span className="shrink-0 text-xs font-medium text-zinc-600">Vorschläge:</span>
@@ -746,7 +737,31 @@ export function HostDashboard({ profile, onSignOut }: HostDashboardProps) {
               </div>
             </div>
           </div>
-          <TimeGrid dates={dates} dayStartTime={dayStart} dayEndTime={dayEnd} mode="master" timezone={profile.timezone}
+          <div className="sticky top-0 z-40 flex h-[42px] items-center gap-1 rounded-xl border border-zinc-200 bg-white/95 px-2 shadow-sm backdrop-blur-sm">
+            <div role="group" aria-label="Kalenderwerkzeuge" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto py-0.5">
+              {brushes.map(item => (
+                <button type="button" key={item.state} aria-pressed={!bookingMode && brush === item.state} onClick={() => { setBrush(item.state); setBookingMode(false); }}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-zinc-200 px-2 py-1 text-xs font-medium ${!bookingMode && brush === item.state ? 'bg-zinc-100 ring-1 ring-zinc-700 ring-inset' : 'hover:bg-zinc-50'}`}>
+                  <span className={`size-2 rounded-full ${item.color}`} />{item.label}
+                </button>
+              ))}
+              <button type="button" className={`inline-flex shrink-0 items-center gap-0.5 rounded-full border border-zinc-200 px-2 py-1 text-xs font-medium ${bookingMode ? 'bg-emerald-700 text-white' : 'hover:bg-zinc-50'}`}
+                aria-pressed={bookingMode} onClick={() => setBookingMode(value => !value)}><Plus size={12} aria-hidden="true" /> Termin</button>
+              {token && <button type="button" aria-pressed={showGoogle} onClick={() => setShowGoogle(value => !value)}
+                className={'inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-xs font-medium ' + (showGoogle
+                  ? 'border-indigo-300 bg-indigo-100 text-indigo-900 hover:bg-indigo-200'
+                  : 'border-zinc-200 text-zinc-700 hover:bg-zinc-50')}>
+                Google
+              </button>}
+            </div>
+            <span role="status" className="grid w-6 shrink-0 place-items-center">
+              {availability.failed.length ? <AlertCircle size={15} className="text-rose-700" aria-hidden="true" />
+                : availability.saving ? <LoaderCircle size={15} className="animate-spin text-zinc-600" aria-hidden="true" />
+                  : <Check size={15} className="text-emerald-700" aria-hidden="true" />}
+              <span className="sr-only">{availability.failed.length ? 'Speicherfehler' : availability.saving ? 'Speichert …' : 'Gespeichert'}</span>
+            </span>
+          </div>
+          <TimeGrid dates={dates} dayStartTime={dayStart} dayEndTime={dayEnd} mode="master" timezone={profile.timezone} stickyTopOffset={42}
             availabilitySlots={availabilitySlots} bookedSlots={bookedSlots} bookings={bookings} activeBrush={brush}
             googleEvents={showGoogle ? googleOverlayEvents : undefined} proposalOverlays={overlays}
             onClickGoogleEvent={setSelectedGoogleEvent}
