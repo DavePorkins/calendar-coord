@@ -38,6 +38,8 @@ function GuestFooter({ mode }: { mode?: ShareLinkDoc['mode'] }) {
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
       <span>Erstellt mit Calendar-Coord</span>
       <span aria-hidden="true">·</span>
+      <span className="rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[11px] font-medium text-zinc-700">Made with AI</span>
+      <span aria-hidden="true">·</span>
       <button className="underline underline-offset-2 hover:text-zinc-900" type="button"
         onClick={() => infoDialog.current?.showModal()}>Datenschutz &amp; Info</button>
       {githubRepoUrl && <><span aria-hidden="true">·</span><GitHubLink /></>}
@@ -46,6 +48,7 @@ function GuestFooter({ mode }: { mode?: ShareLinkDoc['mode'] }) {
       className={panel + ' m-auto max-h-[85dvh] w-[min(92vw,28rem)] overflow-y-auto text-sm text-zinc-700 backdrop:bg-zinc-950/45'}>
       <h2 id="guest-info-title" className="mb-3 text-lg font-semibold text-zinc-900">Datenschutz &amp; Info</h2>
       <div className="space-y-2">
+        <p><strong>Made with AI.</strong> Diese kleine Web-App wurde mithilfe von KI-Tools programmiert. Die Nutzung ist komplett freiwillig.</p>
         <p><strong>Kein Konto &amp; keine E-Mail nötig.</strong> Verwende einfach deinen Vornamen oder ein Pseudonym.</p>
         <p><strong>Datensparsam.</strong> Für deinen Vorschlag speichern wir nur den gewählten Namen, deine Farbe, deine optionale Notiz und die ausgewählten Zeitfenster.</p>
         <p><strong>Privatsphäre.</strong> {mode === 'shared_group'
@@ -100,7 +103,10 @@ function PasswordGate({ link, onUnlock }: { link: ShareLinkDoc; onUnlock: (hash:
   }
 
   return <form className={panel + ' mx-auto max-w-sm space-y-4'} autoComplete="off" onSubmit={submit}>
-    <h1 className="text-xl font-semibold">Terminlink mit Zugangscode</h1>
+    <div className="flex items-center justify-between gap-2">
+      <h1 className="text-xl font-semibold">Terminlink mit Zugangscode</h1>
+      <span className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">Made with AI</span>
+    </div>
     <label className="grid gap-1">Zugangscode
       <input className={field} type="text" name="invite-access-code" autoComplete="off" spellCheck={false}
         autoCapitalize="none" data-1p-ignore="true" data-lpignore="true" autoFocus required value={password}
@@ -147,7 +153,10 @@ export function GuestLinkPage({ linkId }: { linkId: string }) {
       }} />
       : <>
         <header className="space-y-1 rounded-2xl border border-zinc-200 bg-white px-3 py-2.5 shadow-sm sm:px-4">
-          <h1 className="text-xl font-semibold sm:text-2xl">{link.title}</h1>
+          <div className="flex items-start justify-between gap-2">
+            <h1 className="text-xl font-semibold sm:text-2xl">{link.title}</h1>
+            <span className="mt-0.5 shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">Made with AI</span>
+          </div>
           <p className="text-xs text-zinc-600">
             {link.mode === 'private_1to1' ? 'Privater 1:1-Termin' : 'Gruppentermin'}{link.hostDisplayName && ' · ' + link.hostDisplayName}
             {' · '}{formatGermanDay(link.startDate)} bis {formatGermanDay(link.endDate)} · {link.dayStartTime}–{link.dayEndTime} Uhr · Berliner Zeit

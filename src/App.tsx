@@ -52,9 +52,12 @@ function HostHome() {
 
   return <main className="grid min-h-screen place-items-center bg-zinc-50 p-5 text-zinc-900">
     <section className="w-full max-w-sm space-y-4 rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-8">
-      <div className="flex items-center gap-3">
-        <CalendarDays className="size-10 shrink-0 rounded-xl bg-emerald-100 p-2 text-emerald-700" aria-hidden="true" />
-        <h1 className="text-2xl font-semibold tracking-tight">Calendar-Coord</h1>
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <CalendarDays className="size-10 shrink-0 rounded-xl bg-emerald-100 p-2 text-emerald-700" aria-hidden="true" />
+          <h1 className="text-2xl font-semibold tracking-tight">Calendar-Coord</h1>
+        </div>
+        <span className="shrink-0 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] font-medium text-zinc-600">Made with AI</span>
       </div>
       {user ? <>
         <p role="alert" className="text-rose-700">Dein Profil konnte nicht geladen werden.</p>
